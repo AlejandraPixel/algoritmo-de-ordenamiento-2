@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Taller: Algoritmo de Selección</title>
+<style>
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:#f4f6f9;
+    display:flex;
+    justify-content:center;
+}
+
+.contenedor{
+    width:95%;
+    max-width:1200px;
+    text-align:center;
+    padding:20px;
+}
+
+h1{
+    font-size:38px;
+    margin-bottom:10px;
+}
+
+.info{
+    font-size:20px;
+    margin:5px;
+}
+
+.numeros{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin:30px 0;
+}
+
+.numero{
+    width:70px;
+    height:70px;
+    line-height:70px;
+    margin:8px;
+    font-size:26px;
+    background:#4a90e2;
+    color:white;
+    border-radius:10px;
+    transition:0.3s;
+}
+
+.activo{
+    background:#e94e77;
+}
+
+.minimo{
+    background:#27ae60;
+}
+
+.mesa{
+    margin:25px 0;
+    font-size:22px;
+}
+
+#temporal{
+    display:inline-block;
+    width:90px;
+    height:90px;
+    line-height:90px;
+    font-size:28px;
+    background:#f39c12;
+    color:white;
+    border-radius:12px;
+}
+
+.controles{
+    margin:20px 0;
+}
+
+button{
+    padding:10px 18px;
+    font-size:18px;
+    margin:5px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:#4a90e2;
+    color:white;
+}
+
+button:hover{
+    background:#357abd;
+}
+
+input{
+    padding:8px;
+    font-size:16px;
+    width:250px;
+}
+
+.complejidad{
+    font-size:18px;
+    margin-top:10px;
+}
+
+.autor{
+    margin-top:30px;
+    font-size:18px;
+}
+</style>
+</head>
+<body>
+
+<div class="contenedor">
+
+<h1>Taller: Algoritmo de Selección</h1>
+
+<div class="info">Pasadas: <span id="pasadas">0</span></div>
+<div class="info">Comparaciones: <span id="comparaciones">0</span></div>
+
+<div class="numeros" id="numeros"></div>
+
+<div class="mesa">
+    Mesa Temporal:
+    <div id="temporal">-</div>
+</div>
+
+<div class="controles">
+    <input type="text" id="entrada" placeholder="Ej: 8,3,5,1,9">
+    <button onclick="cargarNumeros()">Cargar</button>
+    <button onclick="iniciar()">Ejecutar algoritmo</button>
+    <button onclick="paso()">Paso a paso</button>
+    <br>
+    Velocidad:
+    <input type="range" min="200" max="2000" value="800" id="velocidad">
+</div>
+
+<div class="complejidad">
+Complejidad: O(n²)
+</div>
+
+<div class="autor">
+Vanessa Alejandra Romero Ortiz
+</div>
+
+</div>
+
+<script>
+let datos=[];
+let i=0;
+let j=0;
+let minIndex=0;
+let comparaciones=0;
+let pasadas=0;
+let intervalo=null;
+
+function cargarNumeros(){
+    let entrada=document.getElementById("entrada").value;
+    datos=entrada.split(",").map(n=>parseInt(n.trim()));
+    mostrar();
+    reset();
+}
+
+function mostrar(){
+    let contenedor=document.getElementById("numeros");
+    contenedor.innerHTML="";
+    datos.forEach((num,index)=>{
+        let div=document.createElement("div");
+        div.className="numero";
+        div.id="num"+index;
+        div.innerText=num;
+        contenedor.appendChild(div);
+    });
+}
+
+function reset(){
+    comparaciones=0;
+    pasadas=0;
+    i=0;
+    j=0;
+    minIndex=0;
+    document.getElementById("pasadas").innerText=0;
+    document.getElementById("comparaciones").innerText=0;
+    document.getElementById("temporal").innerText="-";
+    if(intervalo) clearInterval(intervalo);
+}
+
+function iniciar(){
+    reset();
+    intervalo=setInterval(paso, document.getElementById("velocidad").value);
+}
+
+function paso(){
+    if(i>=datos.length-1){
+        clearInterval(intervalo);
+        return;
+    }
+
+    if(j===0){
+        minIndex=i;
+        j=i+1;
+    }
+
+    if(j<datos.length){
+        document.querySelectorAll(".numero").forEach(n=>n.classList.remove("activo","minimo"));
+
+        document.getElementById("num"+j).classList.add("activo");
+        document.getElementById("num"+minIndex).classList.add("minimo");
+
+        comparaciones++;
+        document.getElementById("comparaciones").innerText=comparaciones;
+
+        if(datos[j]<datos[minIndex]){
+            minIndex=j;
+        }
+
+        j++;
+    }else{
+        let temp=datos[i];
+        datos[i]=datos[minIndex];
+        datos[minIndex]=temp;
+
+        document.getElementById("temporal").innerText=temp;
+
+        pasadas++;
+        document.getElementById("pasadas").innerText=pasadas;
+
+        i++;
+        j=0;
+        mostrar();
+    }
+}
+</script>
+
+</body>
+</html>
